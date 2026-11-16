@@ -25,6 +25,7 @@ class Repo {
     required String fullName,
     required int purokId,
     required String email,
+    required String emailToken,
     required String username,
     required String password,
     required String idType,
@@ -37,6 +38,7 @@ class Repo {
       MapEntry('FullName', fullName),
       MapEntry('PurokId', '$purokId'),
       MapEntry('Email', email),
+      MapEntry('EmailVerificationToken', emailToken),
       MapEntry('Username', username),
       MapEntry('Password', password),
       MapEntry('IdType', idType),
@@ -48,6 +50,14 @@ class Repo {
     ]);
     return _api.postForm('/api/Register', form);
   }
+
+  // ---------- email verification (registration) ----------
+  static Future<ApiResult> sendEmailCode(String email) =>
+      _api.postJson('/api/EmailVerification/send-code', {'email': email});
+
+  static Future<ApiResult> verifyEmailCode(String email, String code) =>
+      _api.postJson(
+          '/api/EmailVerification/verify-code', {'email': email, 'code': code});
 
   // ---------- complaints (feed + my requests) ----------
   static Future<List<Complaint>> complaints() async =>

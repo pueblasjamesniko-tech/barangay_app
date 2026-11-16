@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../core/api.dart';
@@ -42,6 +44,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
   Picked? _back;
   Picked? _selfie;
   bool _busy = false;
+  String? _emailToken; // given by the API after the code is verified
+  String? _verifiedEmail; // the email that token belongs to
 
   @override
   void initState() {
@@ -69,9 +73,22 @@ class _RegisterScreenState extends State<RegisterScreen> {
     }
   }
 
-  void _next() {
+  Future<void> _next() async {
     if (!_f1.currentState!.validate()) return;
     FocusScope.of(context).unfocus();
+
+    final email = _email.text.trim();
+    // Verify the email first (skip if this same email was already verified)
+    if (_emailToken == null || _verifiedEmail != email.toLowerCase()) {
+      final token = await showDialog<String>(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => _VerifyEmailDialog(email: email),
+      );
+      if (token == null || !mounted) return;
+      _emailToken = token;
+      _verifiedEmail = email.toLowerCase();
+    }
     setState(() => _step = 2);
   }
 
@@ -106,6 +123,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       fullName: _name.text.trim(),
       purokId: _purokId!,
       email: _email.text.trim(),
+      emailToken: _emailToken ?? '',
       username: _username.text.trim(),
       password: _pw.text,
       idType: _idType!,
@@ -116,6 +134,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
     if (!mounted) return;
     setState(() => _busy = false);
     if (!r.ok) {
+      if (r.httpStatus == 403) {
+        // email verification expired: go back and verify again
+        _emailToken = null;
+        setState(() => _step = 1);
+      }
       showMsg(context, r.message, error: true);
       return;
     }
@@ -487,6 +510,169 @@ class _UploadBox extends StatelessWidget {
                 ],
               ),
       ),
+    );
+  }
+}
+
+/// Asks the API to email a 6-digit code, then the resident types it here.
+/// Returns the verification token, or null if cancelled.
+class _VerifyEmailDialog extends StatefulWidget {
+  final String email;
+  const _VerifyEmailDialog({required this.email});
+
+  @override
+  State<_VerifyEmailDialog> createState() => _VerifyEmailDialogState();
+}
+
+class _VerifyEmailDialogState extends State<_VerifyEmailDialog> {
+  final _code = TextEditingController();
+  Timer? _timer;
+  bool _busy = true; // true while the first code is being sent
+  bool _sent = false;
+  int _cooldown = 0;
+  String? _error;
+  String? _info;
+
+  @override
+  void initState() {
+    super.initState();
+    _send();
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _code.dispose();
+    super.dispose();
+  }
+
+  void _startCooldown() {
+    _timer?.cancel();
+    setState(() => _cooldown = 60);
+    _timer = Timer.periodic(const Duration(seconds: 1), (t) {
+      if (!mounted) return t.cancel();
+      setState(() => _cooldown--);
+      if (_cooldown <= 0) t.cancel();
+    });
+  }
+
+  Future<void> _send() async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    final r = await Repo.sendEmailCode(widget.email);
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      if (r.ok) {
+        _sent = true;
+        _info = r.message;
+        _code.clear();
+      } else {
+        _error = r.message;
+      }
+    });
+    if (r.ok) _startCooldown();
+  }
+
+  Future<void> _verify() async {
+    final c = _code.text.trim();
+    if (c.length != 6) {
+      setState(() => _error = 'Enter all 6 digits');
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    final r = await Repo.verifyEmailCode(widget.email, c);
+    if (!mounted) return;
+    if (r.ok && r.data is Map) {
+      final t = (r.data as Map)['verificationtoken'];
+      if (t is String && t.isNotEmpty) {
+        Navigator.of(context).pop(t);
+        return;
+      }
+    }
+    setState(() {
+      _busy = false;
+      _error = r.ok ? 'Verification failed. Please try again.' : r.message;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Verify your email'),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(widget.email,
+                style: const TextStyle(fontWeight: FontWeight.w600)),
+            const SizedBox(height: 10),
+            if (_busy && !_sent)
+              const Center(
+                  child: Padding(
+                      padding: EdgeInsets.all(12),
+                      child: CircularProgressIndicator()))
+            else if (_sent) ...[
+              const Text('Enter the 6-digit code we sent to your email.'),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: _code,
+                autofocus: true,
+                keyboardType: TextInputType.number,
+                textAlign: TextAlign.center,
+                maxLength: 6,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                style: GoogleFonts.poppins(
+                    fontSize: 24,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 10,
+                    color: AppColors.text),
+                decoration: appInputDecoration(hint: '------'),
+                onFieldSubmitted: (_) => _busy ? null : _verify(),
+              ),
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  onPressed: (_busy || _cooldown > 0) ? null : _send,
+                  child: Text(_cooldown > 0
+                      ? 'Resend code in ${_cooldown}s'
+                      : 'Resend code'),
+                ),
+              ),
+            ],
+            if (_info != null && _sent)
+              Text(_info!,
+                  style:
+                      const TextStyle(color: AppColors.green, fontSize: 12.5)),
+            if (_error != null) ...[
+              const SizedBox(height: 8),
+              Text(_error!,
+                  style: const TextStyle(color: AppColors.red, fontSize: 12.5)),
+            ],
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: _busy ? null : () => Navigator.of(context).pop(null),
+          child: const Text('Cancel'),
+        ),
+        TextButton(
+          onPressed: _busy ? null : (_sent ? _verify : _send),
+          child: _busy && _sent
+              ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2))
+              : Text(_sent ? 'Verify' : 'Send code again'),
+        ),
+      ],
     );
   }
 }
