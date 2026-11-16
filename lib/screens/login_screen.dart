@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../core/theme.dart';
 import '../services/auth_provider.dart';
 import '../widgets/common.dart';
+import 'forgot_password_screen.dart';
 import 'register_screen.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -45,7 +46,8 @@ class _LoginScreenState extends State<LoginScreen> {
     if (!_form.currentState!.validate()) return;
     FocusScope.of(context).unfocus();
     setState(() => _busy = true);
-    final r = await context.read<AuthProvider>().login(_id.text.trim(), _pw.text);
+    final r =
+        await context.read<AuthProvider>().login(_id.text.trim(), _pw.text);
     if (!mounted) return;
     setState(() => _busy = false);
     if (!r.ok) showMsg(context, r.message, error: true);
@@ -133,8 +135,15 @@ class _LoginScreenState extends State<LoginScreen> {
                   Align(
                     alignment: Alignment.centerRight,
                     child: TextButton(
-                      onPressed: () => showMsg(context,
-                          'Please contact the barangay office to reset your password.'),
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => ForgotPasswordScreen(
+                            // if they already typed their email, fill it in
+                            initialEmail:
+                                _id.text.contains('@') ? _id.text.trim() : '',
+                          ),
+                        ),
+                      ),
                       child: Text('Forgot password?',
                           style: GoogleFonts.poppins(
                               color: AppColors.gold,

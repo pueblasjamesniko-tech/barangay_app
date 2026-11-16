@@ -23,10 +23,13 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^4.0.0
+  flutter_launcher_icons: ^0.14.4
 
 flutter:
   uses-material-design: true
-  # Optional: put the barangay seal at assets/logo.png, then uncomment these 2 lines.
-  # (Without the file the app shows a gold shield icon instead, so nothing breaks.)
-  # assets:
-  #   - assets/logo.png
+  assets:
+    - assets/logo.png
+
+flutter_launcher_icons:
+  android: true
+  image_path: "assets/logo_1024.png"  

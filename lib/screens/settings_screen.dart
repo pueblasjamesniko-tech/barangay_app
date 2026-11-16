@@ -5,6 +5,7 @@ import '../core/config.dart';
 import '../core/theme.dart';
 import '../services/auth_provider.dart';
 import '../services/repo.dart';
+import 'security_screen.dart';
 import '../widgets/common.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -46,8 +47,8 @@ class SettingsScreen extends StatelessWidget {
               child: const Text('Cancel')),
           TextButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Delete',
-                  style: TextStyle(color: AppColors.red))),
+              child:
+                  const Text('Delete', style: TextStyle(color: AppColors.red))),
         ],
       ),
     );
@@ -96,6 +97,12 @@ class SettingsScreen extends StatelessWidget {
                     children: [
                       _tile(Icons.lock_outline, 'Change password',
                           () => _changePassword(context)),
+                      const Divider(height: 1),
+                      _tile(
+                          Icons.shield_outlined,
+                          'Security & activity',
+                          () => Navigator.of(context).push(MaterialPageRoute(
+                              builder: (_) => const SecurityScreen()))),
                       const Divider(height: 1),
                       _tile(Icons.logout, 'Log out', () => _logout(context)),
                       const Divider(height: 1),
@@ -190,8 +197,9 @@ class _ChangePasswordDialogState extends State<_ChangePasswordDialog> {
                 icon: Icons.lock_outline,
                 password: true,
                 onDark: false,
-                validator: (v) =>
-                    (v == null || v.isEmpty) ? 'Enter your current password' : null,
+                validator: (v) => (v == null || v.isEmpty)
+                    ? 'Enter your current password'
+                    : null,
               ),
               const SizedBox(height: 12),
               AppField(
@@ -211,12 +219,14 @@ class _ChangePasswordDialogState extends State<_ChangePasswordDialog> {
                 icon: Icons.lock_reset,
                 password: true,
                 onDark: false,
-                validator: (v) => v != _new.text ? 'Passwords do not match' : null,
+                validator: (v) =>
+                    v != _new.text ? 'Passwords do not match' : null,
               ),
               if (_error != null) ...[
                 const SizedBox(height: 10),
                 Text(_error!,
-                    style: const TextStyle(color: AppColors.red, fontSize: 12.5)),
+                    style:
+                        const TextStyle(color: AppColors.red, fontSize: 12.5)),
               ],
             ],
           ),

@@ -59,6 +59,19 @@ class Repo {
       _api.postJson(
           '/api/EmailVerification/verify-code', {'email': email, 'code': code});
 
+  // ---------- forgot password (6-digit code by email) ----------
+  static Future<ApiResult> forgotSendCode(String email) =>
+      _api.postJson('/api/ForgotPassword/send-code', {'email': email});
+
+  static Future<ApiResult> forgotVerifyCode(String email, String code) =>
+      _api.postJson(
+          '/api/ForgotPassword/verify-code', {'email': email, 'code': code});
+
+  static Future<ApiResult> forgotReset(
+          String email, String code, String newPassword) =>
+      _api.postJson('/api/ForgotPassword/reset',
+          {'email': email, 'code': code, 'newPassword': newPassword});
+
   // ---------- complaints (feed + my requests) ----------
   static Future<List<Complaint>> complaints() async =>
       _list(await _api.get('/api/Complaint'), Complaint.fromJson);
