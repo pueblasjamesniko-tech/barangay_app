@@ -13,7 +13,6 @@ import '../services/repo.dart';
 import '../widgets/common.dart';
 import '../widgets/feed_card.dart';
 import 'announcements_screen.dart';
-import 'chatbot_screen.dart';
 import 'create_post_screen.dart';
 import 'requests_tab.dart';
 
@@ -94,7 +93,11 @@ class _HomeTabState extends State<HomeTab> {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.zero,
         children: [
-          _hero(name),
+          _Reveal(
+              key: const ValueKey('hero'),
+              order: 0,
+              dy: -14,
+              child: _hero(name)),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
             child: Column(
@@ -141,7 +144,7 @@ class _HomeTabState extends State<HomeTab> {
                   children: [
                     Text('$_greeting,',
                         style: GoogleFonts.poppins(
-                            fontSize: 13, color: Colors.white70)),
+                            fontSize: 14, color: const Color(0xFFDCE4F5))),
                     Text(
                       first.isEmpty ? 'Welcome' : first,
                       maxLines: 1,
@@ -156,27 +159,58 @@ class _HomeTabState extends State<HomeTab> {
                 ),
               ),
               Consumer<NotifProvider>(
-                builder: (_, n, __) => IconButton(
-                  tooltip: 'Alerts',
-                  onPressed: () => widget.onGoto(3),
-                  icon: Badge(
-                    isLabelVisible: n.unread > 0,
-                    backgroundColor: AppColors.red,
-                    textColor: Colors.white,
-                    label: Text(n.unread > 9 ? '9+' : '${n.unread}'),
-                    child: const Icon(Icons.notifications_none_rounded,
-                        color: Colors.white, size: 28),
+                builder: (_, n, __) => Container(
+                  decoration: const BoxDecoration(
+                      color: Color(0x26FFFFFF), shape: BoxShape.circle),
+                  child: IconButton(
+                    tooltip: 'Alerts',
+                    onPressed: () => widget.onGoto(3),
+                    icon: Badge(
+                      isLabelVisible: n.unread > 0,
+                      backgroundColor: AppColors.red,
+                      textColor: Colors.white,
+                      label: Text(n.unread > 9 ? '9+' : '${n.unread}'),
+                      child: const Icon(Icons.notifications_none_rounded,
+                          color: Colors.white, size: 26),
+                    ),
                   ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(
+              color: const Color(0x1FFFFFFF),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.location_on_rounded,
+                    size: 16, color: AppColors.gold),
+                const SizedBox(width: 6),
+                Text('Barangay Maguikay, Mandaue City',
+                    style: GoogleFonts.poppins(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w500,
+                        color: Colors.white)),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(20),
+              boxShadow: const [
+                BoxShadow(
+                    color: Color(0x33000000),
+                    blurRadius: 14,
+                    offset: Offset(0, 6)),
+              ],
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -223,78 +257,96 @@ class _HomeTabState extends State<HomeTab> {
 
   List<Widget> _sections() {
     return [
-      if (_mine.isNotEmpty) ...[
-        SectionTitle('Your latest report',
-            actionLabel: 'See all', onAction: () => widget.onGoto(2)),
-        RequestTile(complaint: _mine.first),
-      ],
-      const SectionTitle('What do you need?'),
-      Row(
-        children: [
-          Expanded(
-            child: _QuickTile(
-              icon: Icons.assignment_outlined,
-              title: 'My Reports',
-              subtitle: 'Follow your reports',
-              onTap: () => widget.onGoto(2),
-            ),
+      if (_mine.isNotEmpty)
+        _Reveal(
+          key: const ValueKey('reports'),
+          order: 1,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SectionTitle('Your reports at a glance',
+                  actionLabel: 'See all', onAction: () => widget.onGoto(2)),
+              _stats(),
+              const SizedBox(height: 14),
+              RequestTile(complaint: _mine.first),
+            ],
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: _QuickTile(
-              icon: Icons.forum_outlined,
-              title: 'Community',
-              subtitle: 'See what is happening',
-              onTap: () => widget.onGoto(1),
-            ),
-          ),
-        ],
-      ),
-      const SizedBox(height: 12),
-      Row(
-        children: [
-          Expanded(
-            child: _QuickTile(
-              icon: Icons.campaign_outlined,
-              title: 'Announcements',
-              subtitle: 'From the barangay',
-              onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                  builder: (_) => const AnnouncementsScreen())),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: _QuickTile(
-              icon: Icons.help_outline_rounded,
-              title: 'Help & FAQ',
-              subtitle: 'Quick answers',
-              onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const ChatbotScreen())),
-            ),
-          ),
-        ],
-      ),
-      SectionTitle('Latest announcement',
-          actionLabel: 'See all',
-          onAction: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const AnnouncementsScreen()))),
-      _latestAnnouncement(),
-      const SectionTitle('Barangay office'),
-      AppCard(
-        padding: const EdgeInsets.all(16),
+        ),
+      _Reveal(
+        key: const ValueKey('news'),
+        order: 2,
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _info(Icons.phone_outlined, 'Phone', AppConfig.contactNumber,
-                copy: true),
-            const Divider(height: 22),
-            _info(Icons.mail_outline, 'Email', AppConfig.contactEmail,
-                copy: true),
-            const Divider(height: 22),
-            _info(Icons.access_time, 'Office hours', AppConfig.officeHours),
+            SectionTitle('Latest announcement',
+                actionLabel: 'See all',
+                onAction: () => Navigator.of(context).push(MaterialPageRoute(
+                    builder: (_) => const AnnouncementsScreen()))),
+            _latestAnnouncement(),
+          ],
+        ),
+      ),
+      _Reveal(
+        key: const ValueKey('office'),
+        order: 3,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const SectionTitle('Barangay office'),
+            AppCard(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                children: [
+                  _info(Icons.phone_outlined, 'Phone', AppConfig.contactNumber,
+                      copy: true),
+                  const Divider(height: 22),
+                  _info(Icons.mail_outline, 'Email', AppConfig.contactEmail,
+                      copy: true),
+                  const Divider(height: 22),
+                  _info(
+                      Icons.access_time, 'Office hours', AppConfig.officeHours),
+                ],
+              ),
+            ),
           ],
         ),
       ),
     ];
+  }
+
+  Widget _stats() {
+    int count(ReportStage st) =>
+        _mine.where((c) => stageOf(c.status) == st).length;
+    return Row(
+      children: [
+        Expanded(
+          child: _Stat(
+            value: count(ReportStage.pending),
+            label: 'Pending',
+            bg: AppColors.softGold,
+            fg: AppColors.goldDark,
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: _Stat(
+            value: count(ReportStage.inProgress),
+            label: 'In progress',
+            bg: AppColors.softBlue,
+            fg: AppColors.navy,
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: _Stat(
+            value: count(ReportStage.resolved),
+            label: 'Resolved',
+            bg: AppColors.softGreen,
+            fg: AppColors.green,
+          ),
+        ),
+      ],
+    );
   }
 
   Widget _latestAnnouncement() {
@@ -345,55 +397,98 @@ class _HomeTabState extends State<HomeTab> {
   }
 }
 
-class _QuickTile extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final VoidCallback onTap;
-  const _QuickTile({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.onTap,
+class _Stat extends StatelessWidget {
+  final int value;
+  final String label;
+  final Color bg;
+  final Color fg;
+  const _Stat({
+    required this.value,
+    required this.label,
+    required this.bg,
+    required this.fg,
   });
 
   @override
   Widget build(BuildContext context) {
-    return AppCard(
-      onTap: onTap,
-      padding: const EdgeInsets.all(14),
-      child: SizedBox(
-        height: 92,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: AppColors.navySoft,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Icon(icon, color: AppColors.navy, size: 23),
-            ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.poppins(
-                        fontSize: 14.5, fontWeight: FontWeight.w700)),
-                Text(subtitle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppText.caption),
-              ],
-            ),
-          ],
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+      decoration:
+          BoxDecoration(color: bg, borderRadius: BorderRadius.circular(16)),
+      child: Column(
+        children: [
+          TweenAnimationBuilder<int>(
+            tween: IntTween(begin: 0, end: value),
+            duration: const Duration(milliseconds: 900),
+            curve: Curves.easeOutCubic,
+            builder: (_, v, __) => Text('$v',
+                style: GoogleFonts.poppins(
+                    fontSize: 24,
+                    fontWeight: FontWeight.w700,
+                    color: fg,
+                    height: 1.1)),
+          ),
+          const SizedBox(height: 2),
+          Text(label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: GoogleFonts.poppins(
+                  fontSize: 12.5, fontWeight: FontWeight.w600, color: fg)),
+        ],
+      ),
+    );
+  }
+}
+
+/// Fades and slides a block into place. `order` makes blocks appear one
+/// after another (each waits 90 ms longer than the one before it).
+class _Reveal extends StatefulWidget {
+  final int order;
+  final double dy;
+  final Widget child;
+  const _Reveal({
+    super.key,
+    required this.order,
+    required this.child,
+    this.dy = 22,
+  });
+
+  @override
+  State<_Reveal> createState() => _RevealState();
+}
+
+class _RevealState extends State<_Reveal> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 520));
+  late final Animation<double> _a =
+      CurvedAnimation(parent: _c, curve: Curves.easeOutCubic);
+
+  @override
+  void initState() {
+    super.initState();
+    Future.delayed(Duration(milliseconds: 90 * widget.order), () {
+      if (mounted) _c.forward();
+    });
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _a,
+      builder: (_, child) => Opacity(
+        opacity: _a.value,
+        child: Transform.translate(
+          offset: Offset(0, widget.dy * (1 - _a.value)),
+          child: child,
         ),
       ),
+      child: SizedBox(width: double.infinity, child: widget.child),
     );
   }
 }

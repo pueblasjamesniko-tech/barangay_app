@@ -55,6 +55,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    const soft = Color(0xFFDCE4F5); // light blue-white, easy on the eyes
     final white = GoogleFonts.poppins(color: Colors.white);
     return Scaffold(
       backgroundColor: AppColors.navy,
@@ -87,7 +88,10 @@ class _LoginScreenState extends State<LoginScreen> {
                   Center(
                     child: Text('Official Barangay Portal',
                         style: white.copyWith(
-                            fontSize: 12, fontWeight: FontWeight.w600)),
+                            fontSize: 13.5,
+                            letterSpacing: 0.4,
+                            fontWeight: FontWeight.w600,
+                            color: soft)),
                   ),
                   const SizedBox(height: 30),
                   Text.rich(
@@ -109,26 +113,29 @@ class _LoginScreenState extends State<LoginScreen> {
                   const SizedBox(height: 8),
                   Text(
                     'Report concerns, track requests, and stay updated with your barangay.',
-                    style: white.copyWith(fontSize: 12, color: Colors.white70),
+                    style:
+                        white.copyWith(fontSize: 14, height: 1.5, color: soft),
                   ),
                   const SizedBox(height: 24),
-                  const FieldLabel('Email or username'),
+                  const FieldLabel('Email or username', onDark: true),
                   AppField(
                     controller: _id,
                     hint: 'name@gmail.com or username',
                     icon: Icons.person_outline,
                     keyboardType: TextInputType.emailAddress,
+                    onDark: true,
                     validator: (v) => (v == null || v.trim().isEmpty)
                         ? 'Enter your email or username'
                         : null,
                   ),
                   const SizedBox(height: 14),
-                  const FieldLabel('Password'),
+                  const FieldLabel('Password', onDark: true),
                   AppField(
                     controller: _pw,
                     hint: 'Enter your password',
                     icon: Icons.lock_outline,
                     password: true,
+                    onDark: true,
                     validator: (v) =>
                         (v == null || v.isEmpty) ? 'Enter your password' : null,
                   ),
@@ -147,7 +154,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       child: Text('Forgot password?',
                           style: GoogleFonts.poppins(
                               color: AppColors.gold,
-                              fontSize: 12,
+                              fontSize: 14,
                               fontWeight: FontWeight.w600)),
                     ),
                   ),
@@ -161,8 +168,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         Text("Don't have an account? ",
-                            style: white.copyWith(
-                                fontSize: 12, color: Colors.white70)),
+                            style: white.copyWith(fontSize: 14, color: soft)),
                         GestureDetector(
                           onTap: () => Navigator.of(context).push(
                             MaterialPageRoute(
@@ -171,7 +177,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           child: Text('Create an account',
                               style: GoogleFonts.poppins(
                                   color: AppColors.gold,
-                                  fontSize: 12,
+                                  fontSize: 14,
                                   fontWeight: FontWeight.w700)),
                         ),
                       ],

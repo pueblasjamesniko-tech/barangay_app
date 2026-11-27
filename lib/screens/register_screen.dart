@@ -215,12 +215,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       ? "Let's get started with you basic information."
                       : 'Set up your account and verify your identity.',
                   style: GoogleFonts.poppins(
-                      color: Colors.white70, fontSize: 11.5),
+                      color: Color(0xFFDCE4F5), fontSize: 13.5),
                 ),
                 const SizedBox(height: 14),
                 Text('Step $_step of 2',
                     style: GoogleFonts.poppins(
-                        color: Colors.white70, fontSize: 10.5)),
+                        color: Color(0xFFDCE4F5), fontSize: 12.5)),
                 const SizedBox(height: 6),
                 Row(
                   children: [
@@ -306,14 +306,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
           Expanded(
             child: Text(_purokError!,
                 style: GoogleFonts.poppins(
-                    color: AppColors.errorOnDark, fontSize: 12)),
+                    color: AppColors.errorOnDark, fontSize: 13)),
           ),
           TextButton(
             onPressed: () {
               setState(() => _purokError = null);
               _loadPuroks();
             },
-            child: const Text('Retry'),
+            child: Text('Retry',
+                style: GoogleFonts.poppins(
+                    color: AppColors.gold, fontWeight: FontWeight.w700)),
           ),
         ],
       );
@@ -335,7 +337,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
       dropdownColor: Colors.white,
       style: GoogleFonts.poppins(fontSize: 14, color: AppColors.text),
       decoration: appInputDecoration(
-          hint: 'Select your Purok / Zone', icon: Icons.place_outlined),
+          hint: 'Select your Purok / Zone',
+          icon: Icons.place_outlined,
+          onDark: true),
       items: [
         for (final p in _puroks!)
           DropdownMenuItem<int>(
@@ -390,7 +394,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           _heading('Verify your identity'),
           Text(
             'The barangay checks these before approving your account. Photos only, max 5 MB each.',
-            style: GoogleFonts.poppins(color: Colors.white70, fontSize: 11),
+            style: GoogleFonts.poppins(color: Color(0xFFDCE4F5), fontSize: 13),
           ),
           const SizedBox(height: 12),
           const FieldLabel('ID type'),
@@ -400,7 +404,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
             dropdownColor: Colors.white,
             style: GoogleFonts.poppins(fontSize: 14, color: AppColors.text),
             decoration: appInputDecoration(
-                hint: 'Select ID type', icon: Icons.badge_outlined),
+                hint: 'Select ID type',
+                icon: Icons.badge_outlined,
+                onDark: true),
             items: [
               for (final e in _idTypes.entries)
                 DropdownMenuItem<String>(value: e.key, child: Text(e.value)),
@@ -504,7 +510,7 @@ class _UploadBox extends StatelessWidget {
                       ),
                       child: Text('$title - tap to change',
                           style: GoogleFonts.poppins(
-                              color: Colors.white, fontSize: 10)),
+                              color: Colors.white, fontSize: 11.5)),
                     ),
                   ),
                 ],

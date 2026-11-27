@@ -175,7 +175,7 @@ class _ProfileTabState extends State<ProfileTab> {
                 const SizedBox(width: 4),
                 Text('Verified',
                     style: GoogleFonts.poppins(
-                        fontSize: 11,
+                        fontSize: 12,
                         fontWeight: FontWeight.w600,
                         color: AppColors.green)),
               ],
@@ -193,10 +193,7 @@ class _ProfileTabState extends State<ProfileTab> {
           ],
         ),
         const SizedBox(height: 22),
-        Text('My Information',
-            style:
-                GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.w700)),
-        const SizedBox(height: 10),
+        _groupTitle('My Information'),
         Container(
           decoration: cardDecoration(),
           child: Column(
@@ -204,10 +201,19 @@ class _ProfileTabState extends State<ProfileTab> {
               _row(Icons.person_outline, 'Personal Information',
                   () => _push(const PersonalInfoScreen())),
               const Divider(height: 1),
-              _row(Icons.description_outlined, 'My Requests',
-                  () => widget.onGoto(1)),
-              const Divider(height: 1),
-              _row(Icons.smart_toy_outlined, 'Help & FAQ Chatbot',
+              // tab 2 is "My Reports" (tab 1 is Community)
+              _row(Icons.assignment_outlined, 'My Reports',
+                  () => widget.onGoto(2)),
+            ],
+          ),
+        ),
+        const SizedBox(height: 22),
+        _groupTitle('Help & Settings'),
+        Container(
+          decoration: cardDecoration(),
+          child: Column(
+            children: [
+              _row(Icons.help_outline_rounded, 'Help & FAQ',
                   () => _push(const ChatbotScreen())),
               const Divider(height: 1),
               _row(Icons.settings_outlined, 'Settings',
@@ -218,6 +224,13 @@ class _ProfileTabState extends State<ProfileTab> {
       ],
     );
   }
+
+  Widget _groupTitle(String t) => Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: Text(t,
+            style:
+                GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.w700)),
+      );
 
   Widget _stat(String value, String label) => Expanded(
         child: Container(
@@ -236,7 +249,7 @@ class _ProfileTabState extends State<ProfileTab> {
                       color: AppColors.navy)),
               Text(label,
                   style: GoogleFonts.poppins(
-                      fontSize: 10.5, color: AppColors.muted)),
+                      fontSize: 12, color: AppColors.muted)),
             ],
           ),
         ),

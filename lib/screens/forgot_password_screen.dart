@@ -199,11 +199,11 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                 const SizedBox(height: 4),
                 Text(subtitle,
                     style: GoogleFonts.poppins(
-                        color: Colors.white70, fontSize: 11.5)),
+                        color: Color(0xFFDCE4F5), fontSize: 13.5)),
                 const SizedBox(height: 14),
                 Text('Step $_step of 3',
                     style: GoogleFonts.poppins(
-                        color: Colors.white70, fontSize: 10.5)),
+                        color: Color(0xFFDCE4F5), fontSize: 12.5)),
                 const SizedBox(height: 6),
                 Row(
                   children: [
@@ -247,7 +247,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             const SizedBox(height: 12),
             Text(_error!,
                 style: GoogleFonts.poppins(
-                    color: AppColors.errorOnDark, fontSize: 12)),
+                    color: AppColors.errorOnDark, fontSize: 13.5)),
           ],
         ],
       );
@@ -309,7 +309,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               fontWeight: FontWeight.w700,
               letterSpacing: 12,
               color: AppColors.text),
-          decoration: appInputDecoration(hint: '------'),
+          decoration: appInputDecoration(hint: '------', onDark: true),
           onFieldSubmitted: (_) => _busy ? null : _verify(),
         ),
         Align(
@@ -320,7 +320,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             child: Text(
               _cooldown > 0 ? 'Resend code in ${_cooldown}s' : 'Resend code',
               style: GoogleFonts.poppins(
-                  color: _cooldown > 0 ? Colors.white54 : AppColors.gold,
+                  color: _cooldown > 0 ? Color(0xFFB6C2DA) : AppColors.gold,
                   fontSize: 12,
                   fontWeight: FontWeight.w600),
             ),

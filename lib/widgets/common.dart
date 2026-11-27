@@ -75,7 +75,7 @@ InputDecoration appInputDecoration({
   return InputDecoration(
     hintText: hint,
     hintStyle:
-        GoogleFonts.poppins(fontSize: 14, color: const Color(0xFF8795AA)),
+        GoogleFonts.poppins(fontSize: 14, color: const Color(0xFF66768D)),
     filled: true,
     fillColor: Colors.white,
     prefixIcon:
@@ -103,14 +103,16 @@ InputDecoration appInputDecoration({
 class FieldLabel extends StatelessWidget {
   final String text;
   final bool onDark;
-  const FieldLabel(this.text, {super.key, this.onDark = false});
+  const FieldLabel(this.text, {super.key, this.onDark = true});
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 6),
+        padding: const EdgeInsets.only(bottom: 7),
         child: Text(
           text,
-          style: AppText.label.copyWith(
+          style: GoogleFonts.poppins(
+            fontSize: 14.5,
+            fontWeight: FontWeight.w600,
             color: onDark ? Colors.white : AppColors.text,
           ),
         ),
@@ -138,7 +140,7 @@ class AppField extends StatefulWidget {
     required this.hint,
     this.icon,
     this.password = false,
-    this.onDark = false,
+    this.onDark = true,
     this.keyboardType,
     this.validator,
     this.maxLines = 1,
